@@ -1,7 +1,6 @@
 #pragma once
 
-#include <array>
-#include <cstdint>
+#include "color.hpp"
 #include <vector>
 
 class Image {
@@ -11,7 +10,7 @@ public:
         width_ = width;
         height_ = height;
         channels_ = channels;
-        pixels_.resize(width * height, {0, 0, 0, 0});
+        pixels_.resize(width * height);
     };
 
     int width() const {
@@ -26,10 +25,14 @@ public:
         return channels_;
     }
 
-    const std::array<uint8_t, 4>& at(int x, int y) const {
+    std::vector<RGB> data() const {
+        return pixels_;
+    }
+
+    const RGB& at(int x, int y) const {
         return pixels_[y * width_ + x]; 
     }
-    std::array<uint8_t, 4>& at(int x, int y) {
+    RGB& at(int x, int y) {
         return pixels_[y * width_ + x];
     }
 
@@ -37,6 +40,6 @@ private:
     int width_;
     int height_;
     int channels_;
-    std::vector<std::array<uint8_t, 4>> pixels_;
+    std::vector<RGB> pixels_;
 };
 

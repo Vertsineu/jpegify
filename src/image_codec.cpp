@@ -52,10 +52,9 @@ bool BMPImageCodec::load(const std::string& file, Image& image) {
         for (int x = 0; x < width; ++x) {
             // BMP stores as BGR
             auto& pixel = image.at(x, img_y);
-            pixel[2] = row_data[x * 3 + 0];  // B
-            pixel[1] = row_data[x * 3 + 1];  // G
-            pixel[0] = row_data[x * 3 + 2];  // R
-            pixel[3] = 255;                   // A
+            pixel.r = row_data[x * 3 + 2]; // R
+            pixel.g = row_data[x * 3 + 1]; // G
+            pixel.b = row_data[x * 3 + 0]; // B
         }
     }
 
@@ -100,9 +99,9 @@ bool BMPImageCodec::save(const Image& image, const std::string& file) {
         for (int x = 0; x < width; ++x) {
             const auto &pixel = image.at(x, y);
             // Write as BGR
-            ofs.put(pixel[2]); // B
-            ofs.put(pixel[1]); // G
-            ofs.put(pixel[0]); // R
+            ofs.put(pixel.b); // B
+            ofs.put(pixel.g); // G
+            ofs.put(pixel.r); // R
         }
         // Write padding
         if (padding > 0) {
