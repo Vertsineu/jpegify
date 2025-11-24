@@ -129,9 +129,13 @@ bool JPEGImageCodec::save(const Image<RGB>& image, const std::string& file) cons
         return false;
     }
 
-    // SOI and APP0 section
-    JPEGHeader header;
-    write_struct(ofs, header);
+    // SOI section
+    JPEGSOI soi;
+    write_struct(ofs, soi);
+    
+    // APP0 section
+    JPEGAPP app0;
+    write_struct(ofs, app0);
 
     // DQT section
     JPEGDQTHeader dqt_header;
@@ -150,7 +154,7 @@ bool JPEGImageCodec::save(const Image<RGB>& image, const std::string& file) cons
     write_struct(ofs, chrominance_dqt);
 
     // SOF0 section
-    JPEGSOF0 sof0;
+    JPEGSOF sof0;
     sof0.height = to_big_endian_16(static_cast<uint16_t>(image.height()));
     sof0.width = to_big_endian_16(static_cast<uint16_t>(image.width()));
     write_struct(ofs, sof0);

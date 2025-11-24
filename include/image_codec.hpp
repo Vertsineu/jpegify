@@ -176,9 +176,12 @@ private:
     // WARNING: JPEG uses big-endian byte order for all multi-byte values!
     // These structures assume values will be converted to big-endian before writing.
     // On little-endian systems (x86/x64), you must use htons() or manual conversion.
-    
-    struct JPEGHeader {
+
+    struct JPEGSOI {
         uint16_t marker{to_big_endian_16(0xFFD8)}; // SOI
+    };
+    
+    struct JPEGAPP {
         uint16_t marker2{to_big_endian_16(0xFFE0)}; // APP0
         uint16_t length{to_big_endian_16(0x0010)}; // length of APP0 = 16 bytes
         char identifier[5] = {'J', 'F', 'I', 'F', '\0' };
@@ -203,7 +206,7 @@ private:
         uint8_t table[64]{0}; // DQT (NOT in zigzag order, just normal row-major)
     };
 
-    struct JPEGSOF0 {
+    struct JPEGSOF {
         uint16_t marker{to_big_endian_16(0xFFC0)}; // SOF0
         uint16_t length{to_big_endian_16(0x0011)}; // length of SOF0 = 17 bytes
         uint8_t precision{8}; // sample precision (8 bits)
