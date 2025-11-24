@@ -1,10 +1,12 @@
 #pragma once
 
-#include <memory>
+#include "color.hpp"
 #include "image_type.hpp"
 #include "image_codec.hpp"
+#include <memory>
 #include <unordered_map>
 
+// Use RGB as the default pixel type
 class ImageLoader {
 public:
     ImageLoader() {
@@ -17,7 +19,7 @@ public:
         this->codecs_[type] = std::move(codec);
     }
 
-    bool load(const std::string& file, Image& image, ImageType type) {
+    bool load(const std::string& file, Image<RGB>& image, ImageType type) {
         auto it = this->codecs_.find(type);
         if (it != this->codecs_.end()) {
             return it->second->load(file, image);
@@ -25,7 +27,7 @@ public:
         return false;
     }
 
-    bool save(const Image& image, const std::string& file, ImageType type) {
+    bool save(const Image<RGB>& image, const std::string& file, ImageType type) {
         auto it = this->codecs_.find(type);
         if (it != this->codecs_.end()) {
             return it->second->save(image, file);

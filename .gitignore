@@ -1,3 +1,7 @@
+# configure files
+.vscode/
+.clangd
+
 # Xmake cache
 .xmake/
 build/
