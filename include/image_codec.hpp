@@ -57,28 +57,28 @@ private:
     static constexpr auto DCT_MATRIX = make_dct_matrix<8>();
     static constexpr auto I_DCT_MATRIX = transpose<8, 8>(DCT_MATRIX);
 
-    // DQT for luminance (Q97)
+    // DQT for luminance
     static constexpr std::array<uint8_t, 64> LUMINANCE_QUANT_TABLE = {
-        1, 1, 1, 1, 1, 2, 2, 2,
-        1, 1, 1, 1, 1, 2, 2, 2,
-        1, 1, 1, 1, 2, 2, 2, 2,
-        1, 1, 1, 1, 2, 3, 3, 2,
-        1, 1, 1, 2, 2, 4, 3, 3,
-        1, 1, 2, 2, 3, 3, 4, 3,
-        2, 2, 2, 3, 3, 4, 4, 3,
-        2, 3, 3, 3, 4, 3, 3, 3
+        2, 2, 2, 2, 3, 3, 4, 5,
+        2, 2, 2, 3, 3, 4, 5, 6,
+        2, 2, 3, 3, 4, 5, 6, 7,
+        2, 3, 3, 4, 5, 6, 7, 8,
+        3, 3, 4, 5, 6, 7, 8, 9,
+        3, 4, 5, 6, 7, 8, 9, 10,
+        4, 5, 6, 7, 8, 9, 10, 11,
+        5, 6, 7, 8, 9, 10, 11, 12
     };
     
-    // DQT for chrominance (Q97)
+    // DQT for chrominance
     static constexpr std::array<uint8_t, 64> CHROMINANCE_QUANT_TABLE = {
-        1, 1, 1, 2, 3, 3, 3, 3,
-        1, 1, 1, 2, 3, 3, 3, 3,
-        1, 1, 2, 3, 3, 3, 3, 3,
-        2, 2, 3, 3, 3, 3, 3, 3,
-        3, 3, 3, 3, 3, 3, 3, 3,
-        3, 3, 3, 3, 3, 3, 3, 3,
-        3, 3, 3, 3, 3, 3, 3, 3,
-        3, 3, 3, 3, 3, 3, 3, 3
+        3, 3, 3, 4, 4, 5, 6, 7,
+        3, 3, 4, 4, 5, 6, 7, 8,
+        3, 4, 4, 5, 6, 7, 8, 9,
+        4, 4, 5, 6, 7, 8, 9, 10,
+        4, 5, 6, 7, 8, 9, 10, 11,
+        5, 6, 7, 8, 9, 10, 11, 12,
+        6, 7, 8, 9, 10, 11, 12, 13,
+        7, 8, 9, 10, 11, 12, 13, 14
     };
     
     // zigzag order
@@ -182,7 +182,7 @@ private:
     };
     
     struct JPEGAPP {
-        uint16_t marker2{to_big_endian_16(0xFFE0)}; // APP0
+        uint16_t marker{to_big_endian_16(0xFFE0)}; // APP0
         uint16_t length{to_big_endian_16(0x0010)}; // length of APP0 = 16 bytes
         char identifier[5] = {'J', 'F', 'I', 'F', '\0' };
         uint8_t version_major{1}; uint8_t version_minor{1}; // 1.01
