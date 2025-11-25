@@ -1,10 +1,14 @@
 #include "image.hpp"
 #include "image_loader.hpp"
 #include "image_type.hpp"
+#include <ios>
 #include <iostream>
 #include <random>
 
 int main(int argc, char** argv) {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     ImageLoader loader;
     Image<RGB> image(256, 256, 3);
 
@@ -22,6 +26,8 @@ int main(int argc, char** argv) {
     }
 
     loader.save(image, "test.jpg", ImageType::IMAGE_JPEG);
+    loader.load("test.jpg", image, ImageType::IMAGE_JPEG);
+    loader.save(image, "test.bmp", ImageType::IMAGE_BMP);
 
     std::cout << "hello world!" << std::endl;
     return 0;

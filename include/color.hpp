@@ -3,46 +3,65 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <stdexcept>
 
 struct RGB {
     RGB() : r(0.0), g(0.0), b(0.0) {}
-    RGB(double red, double green, double blue)
-        : r(red), g(green), b(blue) {}
+    RGB(double red, double green, double blue) {
+        r = std::clamp(red, 0.0, 1.0);
+        g = std::clamp(green, 0.0, 1.0);
+        b = std::clamp(blue, 0.0, 1.0);
+    }
 
     double r;
     double g;
     double b;
 
-    RGB operator+(const RGB& other) const {
-        return RGB(
-            std::clamp(r + other.r, 0.0, 1.0),
-            std::clamp(g + other.g, 0.0, 1.0),
-            std::clamp(b + other.b, 0.0, 1.0)
-        );
+    double& component(int index) {
+        switch (index) {
+            case 0: return r;
+            case 1: return g;
+            case 2: return b;
+            default: throw std::out_of_range("RGB component index out of range");
+        }
+    }
+    
+    const double& component(int index) const { return const_cast<RGB*>(this)->component(index); }
+
+    const double& operator[](int index) const { return component(index); }
+    double& operator[](int index) { return component(index); }
+
+    RGB operator+(const RGB& other) const { return RGB(r + other.r, g + other.g, b + other.b); }
+    RGB operator-(const RGB& other) const { return RGB(r - other.r, g - other.g, b - other.b); }
+    RGB operator*(double scalar) const { return RGB(r * scalar, g * scalar, b * scalar); }
+    RGB operator/(double scalar) const { return RGB(r / scalar, g / scalar, b / scalar); }
+
+    RGB& operator+=(const RGB& other) {
+        r = std::clamp(r + other.r, 0.0, 1.0);
+        g = std::clamp(g + other.g, 0.0, 1.0);
+        b = std::clamp(b + other.b, 0.0, 1.0);
+        return *this;
     }
 
-    RGB operator-(const RGB& other) const {
-        return RGB(
-            std::clamp(r - other.r, 0.0, 1.0),
-            std::clamp(g - other.g, 0.0, 1.0),
-            std::clamp(b - other.b, 0.0, 1.0)
-        );
+    RGB& operator-=(const RGB& other) {
+        r = std::clamp(r - other.r, 0.0, 1.0);
+        g = std::clamp(g - other.g, 0.0, 1.0);
+        b = std::clamp(b - other.b, 0.0, 1.0);
+        return *this;
     }
 
-    RGB operator*(double scalar) const {
-        return RGB(
-            std::clamp(r * scalar, 0.0, 1.0),
-            std::clamp(g * scalar, 0.0, 1.0),
-            std::clamp(b * scalar, 0.0, 1.0)
-        );
+    RGB& operator*=(double scalar) {
+        r = std::clamp(r * scalar, 0.0, 1.0);
+        g = std::clamp(g * scalar, 0.0, 1.0);
+        b = std::clamp(b * scalar, 0.0, 1.0);
+        return *this;
     }
 
-    RGB operator/(double scalar) const {
-        return RGB(
-            std::clamp(r / scalar, 0.0, 1.0),
-            std::clamp(g / scalar, 0.0, 1.0),
-            std::clamp(b / scalar, 0.0, 1.0)
-        );
+    RGB& operator/=(double scalar) {
+        r = std::clamp(r / scalar, 0.0, 1.0);
+        g = std::clamp(g / scalar, 0.0, 1.0);
+        b = std::clamp(b / scalar, 0.0, 1.0);
+        return *this;
     }
 };
 
@@ -55,36 +74,51 @@ struct YCbCr {
     double cb;
     double cr;
 
-    YCbCr operator+(const YCbCr& other) const {
-        return YCbCr(
-            std::clamp(y + other.y, 0.0, 1.0),
-            std::clamp(cb + other.cb, 0.0, 1.0),
-            std::clamp(cr + other.cr, 0.0, 1.0)
-        );
+    double& component(int index) {
+        switch (index) {
+            case 0: return y;
+            case 1: return cb;
+            case 2: return cr;
+            default: throw std::out_of_range("YCbCr component index out of range");
+        }
     }
 
-    YCbCr operator-(const YCbCr& other) const {
-        return YCbCr(
-            std::clamp(y - other.y, 0.0, 1.0),
-            std::clamp(cb - other.cb, 0.0, 1.0),
-            std::clamp(cr - other.cr, 0.0, 1.0)
-        );
+    const double& component(int index) const { return const_cast<YCbCr*>(this)->component(index); }
+
+    const double& operator[](int index) const { return component(index); }
+    double& operator[](int index) { return component(index); }
+
+    YCbCr operator+(const YCbCr& other) const { return YCbCr(y + other.y, cb + other.cb, cr + other.cr); }
+    YCbCr operator-(const YCbCr& other) const { return YCbCr(y - other.y, cb - other.cb, cr - other.cr); }
+    YCbCr operator*(double scalar) const { return YCbCr(y * scalar, cb * scalar, cr * scalar); }
+    YCbCr operator/(double scalar) const { return YCbCr(y / scalar, cb / scalar, cr / scalar); }
+
+    YCbCr& operator+=(const YCbCr& other) {
+        y = std::clamp(y + other.y, 0.0, 1.0);
+        cb = std::clamp(cb + other.cb, 0.0, 1.0);
+        cr = std::clamp(cr + other.cr, 0.0, 1.0);
+        return *this;
     }
 
-    YCbCr operator*(double scalar) const {
-        return YCbCr(
-            std::clamp(y * scalar, 0.0, 1.0),
-            std::clamp(cb * scalar, 0.0, 1.0),
-            std::clamp(cr * scalar, 0.0, 1.0)
-        );
+    YCbCr& operator-=(const YCbCr& other) {
+        y = std::clamp(y - other.y, 0.0, 1.0);
+        cb = std::clamp(cb - other.cb, 0.0, 1.0);
+        cr = std::clamp(cr - other.cr, 0.0, 1.0);
+        return *this;
     }
 
-    YCbCr operator/(double scalar) const {
-        return YCbCr(
-            std::clamp(y / scalar, 0.0, 1.0),
-            std::clamp(cb / scalar, 0.0, 1.0),
-            std::clamp(cr / scalar, 0.0, 1.0)
-        );
+    YCbCr& operator*=(double scalar) {
+        y = std::clamp(y * scalar, 0.0, 1.0);
+        cb = std::clamp(cb * scalar, 0.0, 1.0);
+        cr = std::clamp(cr * scalar, 0.0, 1.0);
+        return *this;
+    }
+
+    YCbCr& operator/=(double scalar) {
+        y = std::clamp(y / scalar, 0.0, 1.0);
+        cb = std::clamp(cb / scalar, 0.0, 1.0);
+        cr = std::clamp(cr / scalar, 0.0, 1.0);
+        return *this;
     }
 };
 

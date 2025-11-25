@@ -98,7 +98,7 @@ static constexpr uint16_t encode_entropy(int16_t value, uint8_t bits) {
 
 // decode a number from entropy representation with given bit width
 static constexpr int16_t decode_entropy(uint16_t value, uint8_t bits) {
-    if (value < (1U << (bits - 1))) {
+    if (value >= (1U << (bits - 1))) {
         return static_cast<int16_t>(value);
     } else {
         return static_cast<int16_t>(value - (1U << bits) + 1);

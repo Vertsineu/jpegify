@@ -1,5 +1,6 @@
 #pragma once
 
+#include "bit_reader.hpp"
 #include "bit_writer.hpp"
 #include "color.hpp"
 #include "dct.hpp"
@@ -206,7 +207,7 @@ private:
         uint8_t table[64]{0}; // DQT (NOT in zigzag order, just normal row-major)
     };
 
-    struct JPEGSOF {
+    struct JPEGSOFHeader {
         uint16_t marker{to_big_endian_16(0xFFC0)}; // SOF0
         uint16_t length{to_big_endian_16(0x0011)}; // length of SOF0 = 17 bytes
         uint8_t precision{8}; // sample precision (8 bits)
@@ -216,18 +217,14 @@ private:
         uint16_t width{0}; // image width
 
         uint8_t components{3}; // number of components (3 for YCbCr)
-        // Component 1: Y
-        uint8_t component1_id{1};
-        uint8_t component1_sampling{0x22}; // H and V sampling factors
-        uint8_t component1_qtable{LUMINANCE_QTABLE_ID}; // quantization table id
-        // Component 2: Cb
-        uint8_t component2_id{2};
-        uint8_t component2_sampling{0x11};
-        uint8_t component2_qtable{CHROMINANCE_QTABLE_ID};
-        // Component 3: Cr
-        uint8_t component3_id{3};
-        uint8_t component3_sampling{0x11};
-        uint8_t component3_qtable{CHROMINANCE_QTABLE_ID};
+    };
+
+    struct JPEGSOF {
+        // define every component
+        // to be filled
+        uint8_t component_id{1};
+        uint8_t component_sampling{0}; // H and V sampling factors
+        uint8_t component_qtable{0}; // quantization table id
     };
 
     struct JPEGDHTHeader {
@@ -244,29 +241,52 @@ private:
         // uint8_t counts[16]{0}; // number of codes for each length (1 to 16)
         // uint8_t symbols[]; // length of symbols is sum of counts
     };
-    
-    struct JPEGSOS {
+
+    struct JPEGSOSHeader {
         uint16_t marker{to_big_endian_16(0xFFDA)}; // SOS
-        uint16_t length{to_big_endian_16(0x000C)}; // length of SOS = 12 bytes
+
+        // to be filled
+        uint16_t length{0}; // length of SOS
+
         uint8_t components{3}; // number of components
-        // Component 1: Y
-        uint8_t component1_id{1};
-        uint8_t component1_huffman{0x00}; // high 4 bits: DC table id, low 4 bits: AC table id
-        // Component 2: Cb
-        uint8_t component2_id{2};
-        uint8_t component2_huffman{0x11};
-        // Component 3: Cr
-        uint8_t component3_id{3};
-        uint8_t component3_huffman{0x11};
+    };
+
+    struct JPEGSOS {
+        uint8_t component_id{1};
+        uint8_t component_huffman{0x00}; // high 4 bits: DC table id, low 4 bits: AC table id
+    };
+
+    struct JPEGSOSFooter {
         uint8_t spectral_start{0}; // spectral selection start
         uint8_t spectral_end{63}; // spectral selection end
         uint8_t successive_approximation{0}; // successive approximation
     };
-
+    
     struct JPEGEOI {
         uint16_t marker{to_big_endian_16(0xFFD9)}; // EOI
     };
     #pragma pack(pop)
+
+    struct ComponentInfo {
+        uint8_t dqt_id;
+        uint8_t dc_dht_id;
+        uint8_t ac_dht_id;
+        uint8_t h_sampling;
+        uint8_t v_sampling;
+    };
+
+    int16_t read_block(
+        BitReader& bit_reader,
+        ComponentView<YCbCr, double>& block,
+        const std::array<uint8_t, 64>& quant_table,
+        const std::unique_ptr<HuffNode>& dc_huff,
+        const std::unique_ptr<HuffNode>& ac_huff,
+        const int16_t prev_dc,
+        uint8_t Ss,
+        uint8_t Se,
+        uint8_t Ah,
+        uint8_t Al
+    ) const;
 
     int16_t write_block(
         BitWriter& bit_writer,
