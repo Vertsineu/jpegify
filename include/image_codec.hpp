@@ -58,29 +58,47 @@ private:
     static constexpr auto DCT_MATRIX = make_dct_matrix<8>();
     static constexpr auto I_DCT_MATRIX = transpose<8, 8>(DCT_MATRIX);
 
+    // Quantization tables scaling factors
+    static const uint8_t g_scale_dc = 1;
+    static const uint8_t g_scale_ac = 1;
+    
     // DQT for luminance
-    static constexpr std::array<uint8_t, 64> LUMINANCE_QUANT_TABLE = {
-        2, 2, 2, 2, 3, 3, 4, 5,
-        2, 2, 2, 3, 3, 4, 5, 6,
-        2, 2, 3, 3, 4, 5, 6, 7,
-        2, 3, 3, 4, 5, 6, 7, 8,
-        3, 3, 4, 5, 6, 7, 8, 9,
-        3, 4, 5, 6, 7, 8, 9, 10,
-        4, 5, 6, 7, 8, 9, 10, 11,
-        5, 6, 7, 8, 9, 10, 11, 12
-    };
+    static constexpr std::array<uint8_t, 64> LUMINANCE_QUANT_TABLE = [] () {
+        std::array<uint8_t, 64> table{
+            2, 2, 2, 2, 3, 3, 4, 5,
+            2, 2, 2, 3, 3, 4, 5, 6,
+            2, 2, 3, 3, 4, 5, 6, 7,
+            2, 3, 3, 4, 5, 6, 7, 8,
+            3, 3, 4, 5, 6, 7, 8, 9,
+            3, 4, 5, 6, 7, 8, 9, 10,
+            4, 5, 6, 7, 8, 9, 10, 11,
+            5, 6, 7, 8, 9, 10, 11, 12
+        };
+
+        for (int i = 0; i < 64; ++i) {
+            table[i] = (i == 0) ? table[i] * g_scale_dc : table[i] * g_scale_ac;
+        }
+        return table;
+    }();
     
     // DQT for chrominance
-    static constexpr std::array<uint8_t, 64> CHROMINANCE_QUANT_TABLE = {
-        3, 3, 3, 4, 4, 5, 6, 7,
-        3, 3, 4, 4, 5, 6, 7, 8,
-        3, 4, 4, 5, 6, 7, 8, 9,
-        4, 4, 5, 6, 7, 8, 9, 10,
-        4, 5, 6, 7, 8, 9, 10, 11,
-        5, 6, 7, 8, 9, 10, 11, 12,
-        6, 7, 8, 9, 10, 11, 12, 13,
-        7, 8, 9, 10, 11, 12, 13, 14
-    };
+    static constexpr std::array<uint8_t, 64> CHROMINANCE_QUANT_TABLE = [] () {
+        std::array<uint8_t, 64> table{
+            3, 3, 3, 4, 4, 5, 6, 7,
+            3, 3, 4, 4, 5, 6, 7, 8,
+            3, 4, 4, 5, 6, 7, 8, 9,
+            4, 4, 5, 6, 7, 8, 9, 10,
+            4, 5, 6, 7, 8, 9, 10, 11,
+            5, 6, 7, 8, 9, 10, 11, 12,
+            6, 7, 8, 9, 10, 11, 12, 13,
+            7, 8, 9, 10, 11, 12, 13, 14
+        };
+        
+        for (int i = 0; i < 64; ++i) {
+            table[i] = (i == 0) ? table[i] * g_scale_dc : table[i] * g_scale_ac;
+        }
+        return table;
+    }();
     
     // zigzag order
     static constexpr std::array<uint8_t, 64> ZIGZAG = {
